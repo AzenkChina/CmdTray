@@ -103,7 +103,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 构建脚本会：
 
 1. 自动查找 `x86_64-w64-mingw32-gcc.exe` 和 `windres.exe`：若设置了 `CMDTRAY_MINGW_BIN`，直接从该目录查找；否则先查找 `PATH`，再检查常见 MinGW-w64 安装位置。
-2. 用 `windres` 编译图标和清单资源，再以 `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -municode -mwindows -static -s` 编译链接，产物是 `dist\CmdTray.exe`，并把 [copy-cmd-tray.cmd](copy-cmd-tray.cmd) 放到 `dist` 中。EXE 只依赖 Windows 自带的系统 DLL（`KERNEL32`、`USER32`、`GDI32`、`SHELL32`、`COMCTL32`、`ADVAPI32`、`msvcrt`）。
+2. 用 `windres` 编译图标和清单资源，再以 `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -municode -mwindows -static -s` 编译链接，产物是 `dist\CmdTray.exe`。EXE 只依赖 Windows 自带的系统 DLL（`KERNEL32`、`USER32`、`GDI32`、`SHELL32`、`COMCTL32`、`ADVAPI32`、`msvcrt`）。
 3. 把成品文件标为 **Medium（普通）完整性**。Windows 不允许 Low 完整性进程注册通知区域图标；某些受限工作区的目录标签是 Low，直接编译出来的 EXE 会继承它。脚本通过 `icacls` 给当前用户添加控制权限并设置 Medium 标签。若构建终端本身受限而无法设置，请在普通资源管理器或普通终端里重新运行 `build.cmd`。可用 `icacls dist\CmdTray.exe` 检查是否包含 `Mandatory Label\Medium Mandatory Level`。
 
 部分 MinGW-w64 发行版（例如 Dev-C++ 自带的工具链）安装在带空格的路径下，其 `windres` 内置预处理器调用可能存在引号问题；脚本已显式指定 `--preprocessor=gcc.exe -E -xc -DRC_INVOKED` 并把工具链目录加入 `PATH`，以兼容这类发行版。
@@ -160,7 +160,6 @@ build.ps1, build.cmd             MinGW 构建脚本
 assets\stopped.ico, running.ico  多尺寸托盘图标
 assets\icon-preview.png          图标预览
 tools\make_icons.py              用 Pillow 重新生成图标（可选）
-copy-cmd-tray.cmd               复制到指定文件夹并显式标为 Medium 的脚本
 docs\editor-preview.png          编辑窗口实际截图
 tests\smoke_test.py              消息级端到端冒烟测试
 tests\tray_integration_test.py   真实 Shell_NotifyIcon 集成测试
