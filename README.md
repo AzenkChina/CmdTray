@@ -104,13 +104,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 1. 自动查找 `x86_64-w64-mingw32-gcc.exe` 和 `windres.exe`：若设置了 `CMDTRAY_MINGW_BIN`，直接从该目录查找；否则先查找 `PATH`，再检查常见 MinGW-w64 安装位置。
 2. 用 `windres` 编译图标和清单资源，再以 `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -municode -mwindows -static -s` 编译链接，产物是 `dist\CmdTray.exe`。EXE 只依赖 Windows 自带的系统 DLL（`KERNEL32`、`USER32`、`GDI32`、`SHELL32`、`COMCTL32`、`ADVAPI32`、`msvcrt`）。
-3. 把成品文件标为 **Medium（普通）完整性**。Windows 不允许 Low 完整性进程注册通知区域图标；某些受限工作区的目录标签是 Low，直接编译出来的 EXE 会继承它。脚本通过 `icacls` 给当前用户添加控制权限并设置 Medium 标签。若构建终端本身受限而无法设置，请在普通资源管理器或普通终端里重新运行 `build.cmd`。可用 `icacls dist\CmdTray.exe` 检查是否包含 `Mandatory Label\Medium Mandatory Level`。
 
 部分 MinGW-w64 发行版（例如 Dev-C++ 自带的工具链）安装在带空格的路径下，其 `windres` 内置预处理器调用可能存在引号问题；脚本已显式指定 `--preprocessor=gcc.exe -E -xc -DRC_INVOKED` 并把工具链目录加入 `PATH`，以兼容这类发行版。
 
 ## 测试
 
-两个测试都需要从普通（至少 Medium）完整性的 Windows 终端运行，在 Low 完整性沙箱里会打印 `SKIP` 并返回 2。需要 Python 3.10+；真实托盘测试还需要 Pillow（生成编辑窗口截图）。不需要 Python 也能直接使用或编译程序。
+需要 Python 3.10+；真实托盘测试还需要 Pillow（生成编辑窗口截图）。不需要 Python 也能直接使用或编译程序。
 
 ```powershell
 python tests\smoke_test.py
@@ -135,7 +134,7 @@ python tests\smoke_test.py
 python tests\tray_integration_test.py
 ```
 
-[tests/tray_integration_test.py](tests/tray_integration_test.py) 会先验证 `dist\CmdTray.exe` 自身能以普通完整性启动，再检查编辑器中默认命令为 `cmd.exe`，然后把副本放进普通临时目录，调用真实的 `Shell_NotifyIcon` 做集成验证：图标注册与标准提示、气泡通知的 `NIF_SHOWTIP` 回归检查、`Shell_NotifyIconGetRect` 图标区域、真实右键弹出菜单、编辑/保存、提示中只显示 `ping.exe` 而不显示参数或地址、启动后控制台默认隐藏、实际控制台窗口的显示/隐藏切换、停止与退出。最后它会在两个不同临时文件夹各启动一个副本，确认真实通知区域能同时注册两个图标、各自的提示与配置独立，并能分别退出。它也会重新生成 `docs\editor-preview.png` 截图。Low 完整性环境下脚本会打印 `SKIP` 并返回 2（Windows 在该环境拒绝托盘注册）。测试需要在没有其他 CmdTray 实例运行时进行；回归检查验证的是通知参数，不能代替在真实托盘图标上人工悬停观察。
+[tests/tray_integration_test.py](tests/tray_integration_test.py) 会先验证 `dist\CmdTray.exe` 自身能以普通完整性启动，再检查编辑器中默认命令为 `cmd.exe`，然后把副本放进普通临时目录，调用真实的 `Shell_NotifyIcon` 做集成验证：图标注册与标准提示、气泡通知的 `NIF_SHOWTIP` 回归检查、`Shell_NotifyIconGetRect` 图标区域、真实右键弹出菜单、编辑/保存、提示中只显示 `ping.exe` 而不显示参数或地址、启动后控制台默认隐藏、实际控制台窗口的显示/隐藏切换、停止与退出。最后它会在两个不同临时文件夹各启动一个副本，确认真实通知区域能同时注册两个图标、各自的提示与配置独立，并能分别退出。它也会重新生成 `docs\editor-preview.png` 截图。测试需要在没有其他 CmdTray 实例运行时进行；回归检查验证的是通知参数，不能代替在真实托盘图标上人工悬停观察。
 
 调试：给进程设置环境变量 `CMD_TRAY_DEBUG_LOG=<可写日志路径>` 后会输出带时间戳的窗口/进程/图标日志；未设置时完全不写日志文件。测试脚本使用这个可选开关。
 
