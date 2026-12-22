@@ -128,13 +128,13 @@ python tests\smoke_test.py
 - 运行中（包括命令窗口可见时）“退出”终止进程树且返回 0；重启恢复 `settings.ini`。
 - 不同文件夹的两个副本可同时运行：各自打开独立的编辑窗口、读取/保存各自的 `settings.ini`；同时启动时进程树互不混合，停止第一个不会影响第二个，退出第二个不会影响第一个。
 
-真实托盘集成测试也在普通完整性级别下运行：
+真实托盘集成测试运行：
 
 ```powershell
 python tests\tray_integration_test.py
 ```
 
-[tests/tray_integration_test.py](tests/tray_integration_test.py) 会先验证 `dist\CmdTray.exe` 自身能以普通完整性启动，再检查编辑器中默认命令为 `cmd.exe`，然后把副本放进普通临时目录，调用真实的 `Shell_NotifyIcon` 做集成验证：图标注册与标准提示、气泡通知的 `NIF_SHOWTIP` 回归检查、`Shell_NotifyIconGetRect` 图标区域、真实右键弹出菜单、编辑/保存、提示中只显示 `ping.exe` 而不显示参数或地址、启动后控制台默认隐藏、实际控制台窗口的显示/隐藏切换、停止与退出。最后它会在两个不同临时文件夹各启动一个副本，确认真实通知区域能同时注册两个图标、各自的提示与配置独立，并能分别退出。它也会重新生成 `docs\editor-preview.png` 截图。测试需要在没有其他 CmdTray 实例运行时进行；回归检查验证的是通知参数，不能代替在真实托盘图标上人工悬停观察。
+[tests/tray_integration_test.py](tests/tray_integration_test.py) 会先检查编辑器中默认命令为 `cmd.exe`，然后把副本放进普通临时目录，调用真实的 `Shell_NotifyIcon` 做集成验证：图标注册与标准提示、气泡通知的 `NIF_SHOWTIP` 回归检查、`Shell_NotifyIconGetRect` 图标区域、真实右键弹出菜单、编辑/保存、提示中只显示 `ping.exe` 而不显示参数或地址、启动后控制台默认隐藏、实际控制台窗口的显示/隐藏切换、停止与退出。最后它会在两个不同临时文件夹各启动一个副本，确认真实通知区域能同时注册两个图标、各自的提示与配置独立，并能分别退出。它也会重新生成 `docs\editor-preview.png` 截图。测试需要在没有其他 CmdTray 实例运行时进行；回归检查验证的是通知参数，不能代替在真实托盘图标上人工悬停观察。
 
 调试：给进程设置环境变量 `CMD_TRAY_DEBUG_LOG=<可写日志路径>` 后会输出带时间戳的窗口/进程/图标日志；未设置时完全不写日志文件。测试脚本使用这个可选开关。
 
