@@ -1,0 +1,7 @@
+#ifndef CMD_TRAY_RESOURCE_H
+#define CMD_TRAY_RESOURCE_H
+
+#define IDI_APP_STOPPED 101
+#define IDI_APP_RUNNING 102
+
+#endif

@@ -1,0 +1,24 @@
+# Build output
+/build/
+/dist/
+*.o
+*.exe
+*.dll
+*.pdb
+*.ilk
+
+# Local runtime data
+settings.ini
+*.log
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Editors and operating-system metadata
+.vs/
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
