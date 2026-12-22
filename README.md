@@ -36,30 +36,6 @@
 
 把编译生成的 `CmdTray.exe` 复制到不同文件夹即可同时运行多个实例；每个文件夹各自读取本目录下的 `settings.ini`，互不影响。同一文件夹再次运行同一个 EXE 时，只会弹出该文件夹实例的编辑窗口。
 
-## 复制到其他文件夹与完整性提示
-
-通知区域（系统托盘）图标要求 CmdTray 进程至少为 **Medium（普通）完整性**。如果所在目录带 Low 低完整性标签，从其中复制出的 EXE 会继承 Low：Windows 可能把它当作不受信任的程序并显示“Windows 已保护你的电脑”；即使继续运行，低完整性进程也无法向资源管理器注册通知图标，表现为“进程在，但托盘没有图标”。这不是缺少某个 DLL，也不是程序不能在普通目录中运行。
-
-- 推荐使用随附的 [copy-cmd-tray.cmd](copy-cmd-tray.cmd) 把程序复制到独立目录。在项目根目录打开普通命令提示符，执行（目标路径换成实际位置）：
-
-```cmd
-copy-cmd-tray.cmd "C:\Tools\CmdTray"
-```
-
-  脚本优先复制自己旁边的 `CmdTray.exe`，否则复制项目中的 `dist\CmdTray.exe`；因此根目录脚本和构建后生成的 `dist\copy-cmd-tray.cmd` 都可直接使用。目标目录不存在时会自动创建，随后为当前用户补上该副本的控制权限，并显式把它标为 Medium。成功后输出 `Copied to "...\CmdTray.exe" with Medium integrity.`。部署到其他机器只需要 EXE，不需要复制脚本、源码或文档。
-
-- 从某些窗口或文档复制路径时，路径首尾可能夹带不可见的双向控制字符或零宽字符（例如 `U+202A`）。脚本会自动清除 `U+200B–U+200F`、`U+202A–U+202E`、`U+2060`、`U+2066–U+2069`、`U+FEFF`，并忽略两端的空白和引号，所以无需手工删除这些字符。
-- 脚本会创建目标目录并写入文件，因此需要目标位置的写权限。`Program Files` 等受保护目录在普通权限下可能拒绝写入，脚本会明确提示 `Access denied...`。此时请改用当前用户可写的目录，或在确实需要该位置时从“以管理员身份运行”的命令提示符执行。目标文件夹自身若仍是 Low 标签，以后直接复制到其中的文件仍会继承 Low；请每次通过脚本复制，或先把该文件夹标为 Medium（例如使用管理员命令提示符执行 `icacls "<目标目录>" /setintegritylevel "(OI)(CI)M" /T /C`）。
-- 如果手工复制的副本已经被标成了 Low，可在普通命令提示符中修复它（把路径替换为实际路径）：
-
-```cmd
-icacls "C:\Tools\CmdTray\CmdTray.exe" /setintegritylevel Medium
-```
-
-  若提示拒绝访问，用 [copy-cmd-tray.cmd](copy-cmd-tray.cmd) 重新复制，或先执行 `icacls "<路径>\CmdTray.exe" /grant "%USERNAME%:(F)"`。
-- 程序在低完整性下启动时会弹出“CmdTray 无法显示托盘图标”的说明框，并以退出码 1 退出，不会静默驻留后台。可用 `icacls "<路径>\CmdTray.exe"` 检查：应看到 `Mandatory Label\Medium Mandatory Level`，而不是 `Low Mandatory Level`。
-- “Windows 已保护你的电脑”也可能来自 Microsoft Defender SmartScreen 对无签名或低信誉程序的提示。本项目不附带受信任的代码签名；从源码构建或自行复制的程序同样没有签名，因此即使完整性为 Medium，通过网络分发后在陌生电脑上仍可能看到此提示。面向外部发布时，应使用受信任的代码签名证书并维护可信的发布渠道，不要为此关闭系统安全功能。普通目录中的 Medium 副本可避免因 Low 标签导致的托盘注册失败，但不会消除签名或信誉提示。
-
 首次运行、尚未保存配置时，编辑框中的默认启动命令是：
 
 ```cmd
