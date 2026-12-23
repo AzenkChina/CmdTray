@@ -485,7 +485,7 @@ static void BuildInstanceIdentity(void)
     StringCchPrintfW(g_instance_mutex_name, ARRAY_LEN(g_instance_mutex_name),
                      L"Local\\CmdTray.Instance.%ls", g_instance_id);
     StringCchPrintfW(g_tray_window_title, ARRAY_LEN(g_tray_window_title),
-                     L"CmdTray 命令行启动器 [%ls]", g_instance_id);
+                     L"命令行启动器 [%ls]", g_instance_id);
 }
 
 static BOOL WriteAll(HANDLE file, const void *data, DWORD size)
@@ -996,12 +996,12 @@ static void BuildTooltip(WCHAR *buffer, size_t buffer_count)
         ExtractExecutableName(g_command, executable, ARRAY_LEN(executable))) {
         StringCchPrintfW(
             buffer, buffer_count,
-            L"CmdTray 命令行启动器\r\n命令：%ls\r\n状态：%ls\r\n左键编辑命令，右键打开菜单",
+            L"命令行启动器\r\n命令：%ls\r\n状态：%ls",
             executable, status);
     } else {
         StringCchPrintfW(
             buffer, buffer_count,
-            L"CmdTray 命令行启动器\r\n状态：%ls\r\n左键编辑命令，右键打开菜单",
+            L"命令行启动器\r\n状态：%ls",
             status);
     }
 }
@@ -1130,7 +1130,7 @@ static void NotifyTrayReady(void)
             NIIF_WARNING);
     } else {
         ShowTrayBalloon(
-            L"CmdTray 命令行启动器",
+            L"命令行启动器",
             L"已在系统托盘运行。左键编辑启动命令，右键选择启动、停止或退出。",
             NIIF_INFO);
     }
@@ -1377,14 +1377,14 @@ static void SaveCommandFromEditor(HWND editor)
     BOOL should_save;
 
     if (length <= 0) {
-        MessageBoxW(editor, L"启动命令不能为空。", L"CmdTray 命令行启动器",
+        MessageBoxW(editor, L"启动命令不能为空。", L"命令行启动器",
                     MB_OK | MB_ICONINFORMATION);
         SetFocus(g_edit_cmd);
         return;
     }
     if (length > MAX_COMMAND_CHARS) {
         MessageBoxW(editor, L"启动命令过长，请缩短后重试。",
-                    L"CmdTray 命令行启动器", MB_OK | MB_ICONINFORMATION);
+                    L"命令行启动器", MB_OK | MB_ICONINFORMATION);
         SetFocus(g_edit_cmd);
         return;
     }
@@ -1393,14 +1393,14 @@ static void SaveCommandFromEditor(HWND editor)
                                 ((size_t)length + 1) * sizeof(WCHAR));
     if (buffer == NULL) {
         MessageBoxW(editor, L"内存不足，无法保存启动命令。",
-                    L"CmdTray 命令行启动器", MB_OK | MB_ICONERROR);
+                    L"命令行启动器", MB_OK | MB_ICONERROR);
         return;
     }
     GetWindowTextW(g_edit_cmd, buffer, length + 1);
     NormalizeCommand(buffer);
     if (buffer[0] == L'\0') {
         HeapFree(GetProcessHeap(), 0, buffer);
-        MessageBoxW(editor, L"启动命令不能为空。", L"CmdTray 命令行启动器",
+        MessageBoxW(editor, L"启动命令不能为空。", L"命令行启动器",
                     MB_OK | MB_ICONINFORMATION);
         SetFocus(g_edit_cmd);
         return;
@@ -2146,7 +2146,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         StringCchPrintfW(
             message, ARRAY_LEN(message),
             L"无法确定程序所在目录和配置文件位置。\n%ls", detail);
-        ShowErrorBox(NULL, L"CmdTray 命令行启动器", message);
+        ShowErrorBox(NULL, L"命令行启动器", message);
         goto cleanup;
     }
 
@@ -2159,7 +2159,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         FormatWin32Error(error, detail, ARRAY_LEN(detail));
         StringCchPrintfW(message, ARRAY_LEN(message),
                          L"无法创建单实例互斥体。\n%ls", detail);
-        ShowErrorBox(NULL, L"CmdTray 命令行启动器", message);
+        ShowErrorBox(NULL, L"命令行启动器", message);
         goto cleanup;
     }
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
@@ -2184,7 +2184,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         FormatWin32Error(error, detail, ARRAY_LEN(detail));
         StringCchPrintfW(message, ARRAY_LEN(message),
                          L"无法加载程序图标资源。\n%ls", detail);
-        ShowErrorBox(NULL, L"CmdTray 命令行启动器", message);
+        ShowErrorBox(NULL, L"命令行启动器", message);
         goto cleanup;
     }
     if (!RegisterAppClasses()) {
@@ -2192,7 +2192,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         FormatWin32Error(error, detail, ARRAY_LEN(detail));
         StringCchPrintfW(message, ARRAY_LEN(message),
                          L"无法注册窗口类。\n%ls", detail);
-        ShowErrorBox(NULL, L"CmdTray 命令行启动器", message);
+        ShowErrorBox(NULL, L"命令行启动器", message);
         goto cleanup;
     }
 
@@ -2206,7 +2206,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         FormatWin32Error(error, detail, ARRAY_LEN(detail));
         StringCchPrintfW(message, ARRAY_LEN(message),
                          L"无法创建托盘消息窗口。\n%ls", detail);
-        ShowErrorBox(NULL, L"CmdTray 命令行启动器", message);
+        ShowErrorBox(NULL, L"命令行启动器", message);
         goto cleanup;
     }
 
@@ -2215,7 +2215,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         FormatWin32Error(error, detail, ARRAY_LEN(detail));
         StringCchPrintfW(message, ARRAY_LEN(message),
                          L"无法创建启动命令编辑窗口。\n%ls", detail);
-        ShowErrorBox(NULL, L"CmdTray 命令行启动器", message);
+        ShowErrorBox(NULL, L"命令行启动器", message);
         goto cleanup;
     }
 
