@@ -107,6 +107,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 部分 MinGW-w64 发行版（例如 Dev-C++ 自带的工具链）安装在带空格的路径下，其 `windres` 内置预处理器调用可能存在引号问题；脚本已显式指定 `--preprocessor=gcc.exe -E -xc -DRC_INVOKED` 并把工具链目录加入 `PATH`，以兼容这类发行版。
 
+## 自动发布
+
+推送形如 `v1.0.0` 的标签会自动触发 GitHub Actions（[.github/workflows/release.yml](.github/workflows/release.yml)）：在 `windows-latest` 上用 MinGW-w64 执行 `build.ps1`，把 `dist\CmdTray.exe`、`LICENSE`（以及存在时的 `copy-cmd-tray.cmd`）打包为 `CmdTray-<标签>-win64.zip`，计算 SHA256 并创建 GitHub Release（zip 与 `.sha256` 校验文件作为附件，发布说明自动生成）。
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+也可以在 Actions 页面手动触发（`workflow_dispatch`）来验证构建，此时附件名使用分支名。
+
 ## 测试
 
 需要 Python 3.10+；真实托盘测试还需要 Pillow（生成编辑窗口截图）。不需要 Python 也能直接使用或编译程序。
@@ -156,6 +167,7 @@ python tests\tray_integration_test.py
 main.c                          全部 Win32 逻辑（纯 C）
 resource.h, app.rc, app.manifest 资源 ID、图标/清单资源、DPI 与视觉样式清单
 build.ps1, build.cmd             MinGW 构建脚本
+.github\workflows\release.yml    推送 v* 标签自动构建并发布 GitHub Release
 assets\stopped.ico, running.ico  多尺寸托盘图标
 assets\icon-preview.png          图标预览
 tools\make_icons.py              用 Pillow 重新生成图标（可选）

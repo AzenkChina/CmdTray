@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # windows-latest 自带 MSYS2 MinGW-w64（C:\msys64\mingw64\bin 在 PATH 中），
+      # build.ps1 会自动找到 x86_64-w64-mingw32-gcc 和 windres。
+      - name: Build CmdTray.exe
+        shell: pwsh
+        run: |
+          .\build.ps1
+
+      - name: Package artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path 'dist' 'CmdTray.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+            throw "dist\CmdTray.exe not found after build."
+          }
+          $stage = 'package'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -LiteralPath $exe -Destination $stage -Force
+          Copy-Item -LiteralPath 'LICENSE' -Destination $stage -Force
+          $copyHelper = 'copy-cmd-tray.cmd'
+          if (Test-Path -LiteralPath $copyHelper -PathType Leaf) {
+            Copy-Item -LiteralPath $copyHelper -Destination $stage -Force
+          }
+          $zip = "CmdTray-$env:TAG-win64.zip"
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+          "$hash  $zip" | Set-Content -Encoding ascii "$zip.sha256"
+          Write-Host "PACKAGE $zip ($hash)"
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = "CmdTray-$env:TAG-win64.zip"
+          gh release create $env:TAG $zip "$zip.sha256" `
+            --title $env:TAG `
+            --generate-notes `
+            --target "${{ github.sha }}"
